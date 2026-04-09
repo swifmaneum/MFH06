@@ -101,19 +101,7 @@ def calculate_rc_values(tabula: DataFrame, row: Series) -> tuple[float, float]:
 
 
 def resolve_construction(tabula: DataFrame, component: str, row: Series) -> Series:
-    # Get the corresponding refurbishment year
-    # 'GroundFloor', 'Ceiling', 'Floor', 'InnerWall' are not refurbished, therefore,  refurb_year = construction_year
-    if component in ["GroundFloor", "Ceiling", "Floor", "InnerWall"]:
-        refurb_year = row["construction_year"]
-    elif component == "Rooftop":
-        refurb_year = row["rooftop"]
-    elif component == "OuterWall":
-        refurb_year = row["outer_wall"]
-    elif component == "Window":
-        refurb_year = row["window"]
-    else:
-        raise ValueError(f"Unknown construction type: {component}")
-
+    refurb_year = row["construction_year"]
     # 'Ceiling', 'Floor', 'InnerWall' are not building type specific and have no refurbishment options
     if component in ["Ceiling", "Floor", "InnerWall"]:
         building_type = "standard"
@@ -121,10 +109,7 @@ def resolve_construction(tabula: DataFrame, component: str, row: Series) -> Seri
     # For all other components check if refurb_year == construction year and build the corresponding string
     else:
         building_type = row["building_type"]
-        if refurb_year == row["construction_year"]:
-            construction_string = f"tabula_de_standard_1_{building_type}"
-        else:
-            construction_string = f"tabula_de_retrofit_1_{building_type}"
+        construction_string = row["refurb_status"]
 
     candidates = tabula[(tabula.building_type == building_type) & (tabula.construction_data == construction_string)]
 
